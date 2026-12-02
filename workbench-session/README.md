@@ -63,7 +63,7 @@ Examples:
 - `R4.5.2-python3.14.3-ubuntu-24.04` — R 4.5.2, Python 3.14.3, Ubuntu 24.04, standard variant
 - `R4.5.2-python3.14.3-ubuntu-24.04-std` — Explicit standard variant
 - `R4.5.2-python3.14.3-ubuntu-24.04-min` — Minimal variant
-- `R4.4.3-python3.12.12-ubuntu-26.04` — R 4.4.3, Python 3.12.12, Ubuntu 26.04, standard variant
+- `R4.6.2-python3.15.2-ubuntu-26.04` — R 4.6.2, Python 3.15.2, Ubuntu 26.04, standard variant
 - `R4.3.3-python3.11.15-ubuntu-24.04` — R 4.3.3, Python 3.11.15, Ubuntu 24.04, standard variant
 
 ## Architectures
