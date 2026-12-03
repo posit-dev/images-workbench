@@ -2,18 +2,16 @@ user:
   rstudio-server:
     exists: true
     uid: 999
-    gid: {{ if and (eq .Env.IMAGE_VARIANT "Standard") (and (eq .Env.IMAGE_OS_NAME "ubuntu") (eq .Env.IMAGE_OS_VERSION "24.04")) }}997{{ else }}999{{ end }}
+    gid: 999
     groups:
       - rstudio-server
 
 group:
   rstudio-server:
     exists: true
-    gid: {{ if and (eq .Env.IMAGE_VARIANT "Standard") (and (eq .Env.IMAGE_OS_NAME "ubuntu") (eq .Env.IMAGE_OS_VERSION "24.04")) }}997{{ else }}999{{ end }}
+    gid: 999
 
 package:
-  rstudio-server:
-    installed: true
 
   r-4.5.3:
     installed: true
@@ -62,6 +60,12 @@ file:
   # Check that license files were not accidentally included in build
   /etc/rstudio-server/license.lic:
     exists: false
+  {{ if eq .Env.IMAGE_OS_VERSION "26.04" }}
+  /usr/bin/pebble:
+    exists: false
+  /var/lib/pebble:
+    exists: false
+  {{ end }}
   # Check that the RStudio Server installation directory exists
   /usr/lib/rstudio-server:
     exists: true
@@ -74,11 +78,55 @@ file:
   # Check for rstudio-launcher executable
   /usr/lib/rstudio-server/bin/rstudio-launcher:
     exists: true
-  # Check for rstudio-server monitor log directory
+  # Check for rstudio-server runtime directories with correct ownership and setgid
+  /var/lib/rstudio-server:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+    mode: "2775"
   /var/lib/rstudio-server/monitor/log:
     exists: true
     owner: rstudio-server
     group: rstudio-server
+    gid: 999
+  /var/lib/rstudio-server/conf:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+  /var/lib/rstudio-server/body:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+  /var/lib/rstudio-server/proxy:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+  # rstudio-launcher resets its scratch directory to 0755 on startup, so we
+  # only assert ownership here; the build-time setgid mode does not survive.
+  /var/lib/rstudio-launcher:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+  /var/log/rstudio:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+    mode: "2775"
+  /var/run/rstudio-server:
+    exists: true
+    mode: "1777"
+  /var/run/supervisor:
+    exists: true
+    owner: rstudio-server
+    group: rstudio-server
+    gid: 999
+    mode: "2775"
   # Check for code-server executable (path varies based on RStudio Workbench version)
   {{ $version_split := split "." "2026.04.0+526.pro2" }}
   {{ if or (ge ($version_split._0 | atoi) 2025) (and (ge ($version_split._0 | atoi) 2024) (ge ($version_split._1 | atoi) 7)) }}
@@ -104,6 +152,14 @@ file:
     owner: root
     group: root
     mode: "0600"
+  # sssd supervisord program is staged here; entrypoint installs it at runtime when root
+  /opt/startup-templates/sssd.conf:
+    exists: {{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}
+    contains:
+      - "/^\\[program:sssd\\]$/"
+  /usr/local/bin/entrypoint.sh:
+    exists: {{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}
+    mode: "0755"
   # Check for repos.conf
   /etc/rstudio/repos.conf:
     exists: true
@@ -131,6 +187,15 @@ file:
   /usr/local/bin/pdflatex:
     exists: {{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}
     filetype: symlink
+  {{ if eq .Env.IMAGE_VARIANT "Standard" }}
+  # TinyTeX's bundle points TEXMFVAR at the root-owned TEXMFSYSVAR; the build
+  # resets it per user so LuaLaTeX can write its font cache.
+  # https://github.com/posit-dev/images-shared/issues/855
+  /opt/.TinyTeX/texmf.cnf:
+    exists: true
+    contains:
+      - "TEXMFVAR = ~/.texlive/texmf-var"
+  {{ end }}
   # Check for R installation
 
   /opt/R/4.5.3/bin/R:
@@ -178,8 +243,15 @@ file:
 
 
 command:
+  # The package is posit-workbench (rstudio-server in older releases); goss's
+  # package check cannot handle the rstudio-server virtual package.
+  "Ensure Workbench package is installed":
+    exec: dpkg-query -W -f='${db:Status-Status}' posit-workbench || dpkg-query -W -f='${db:Status-Status}' rstudio-server
+    exit-status: 0
+    stdout:
+      - installed
   "Ensure rstudio-server has permissions to log directory":
-    exec: su rstudio-server -c 'touch /var/lib/rstudio-server/monitor/log/rstudio-server.log'
+    exec: sudo -u rstudio-server touch /var/lib/rstudio-server/monitor/log/rstudio-server.log
     exit-status: 0
   "Ensure server log can be created":
     exec: touch /var/log/rstudio-server.log

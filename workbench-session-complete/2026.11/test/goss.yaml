@@ -4,10 +4,6 @@ package:
   # version, and the Posit OPEN repo carries a same-numbered non-pro build
   # (2026.08.1+195 vs 2026.08.1+195.pro1), so asserting the exact version also
   # asserts we got Workbench and not open-source RStudio Server.
-  rstudio-server:
-    installed: true
-    versions:
-      - 2026.11.1+204.pro2
   # Carried over from r-session-complete's suite: tlmgr is a Perl script and
   # silently breaks without it.
   perl:
@@ -188,6 +184,17 @@ file:
     exists: false
 
 command:
+  # Workbench is installed at exactly the pinned version (see the note in the
+  # package section). The package is posit-workbench, or rstudio-server in
+  # older releases; goss's package check cannot handle the rstudio-server
+  # virtual package.
+  "Ensure Workbench package is installed at the pinned version":
+    exec: >-
+      dpkg-query -W -f='${Version}' posit-workbench ||
+      dpkg-query -W -f='${Version}' rstudio-server
+    exit-status: 0
+    stdout:
+      - "2026.11.1+204.pro2"
   # --- The NSS symlink points at the DEB's file, not the placeholder -------
   # This is the integration seam between the base image and the deb, and it is
   # silent when it breaks. workbench-session ships a zero-byte
