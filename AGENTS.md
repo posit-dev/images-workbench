@@ -79,7 +79,7 @@ After changing templates, re-render: `bakery update files`
 ```
 workbench/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2404,2604}.jinja2
+│   ├── Containerfile.ubuntu{2204,2404,2604}.jinja2  # 2204: dev builds only, removal planned Jan 2027
 │   ├── conf/                          # Config templates
 │   │   ├── jupyter/, launcher/, rstudio/, sssd/, vscode/
 │   ├── deps/                          # OS package lists
