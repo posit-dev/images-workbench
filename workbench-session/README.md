@@ -19,6 +19,9 @@ These container images provide the session runtime environments for [Workbench](
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-workbench/README.html">Posit Workbench Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
 ## Quick reference
 
 |                           |                                                                                                                                                                                                                                                                                                            |
@@ -99,8 +102,6 @@ Two variants are available:
 
 Both variants ship the same R, Python, Jupyter, Quarto, TinyTeX, and Posit Professional Drivers versions for a given tag. The Containerfiles in this repository under `workbench-session/matrix/` document the exact packages installed in any tag.
 
-See [extending examples](https://github.com/posit-dev/images-examples/tree/main/extending) for how to build on the Minimal image.
-
 ## User
 
 These images do not declare a `USER`. Containers start as `root`. The Workbench Job Launcher manages the runtime user when scheduling session pods, dropping privileges to the signed-in user as configured by the Workbench administrator.
@@ -116,8 +117,6 @@ FROM ghcr.io/posit-dev/workbench-session:R4.5.2-python3.14.3-ubuntu-24.04
 
 RUN /opt/R/4.5.2/bin/R -e 'install.packages("tidyverse", repos = "https://p3m.dev/cran/__linux__/noble/latest")'
 ```
-
-See [session extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench/session) for additional patterns, including pre-installing Python packages and system dependencies.
 
 ## Migrating from legacy image
 

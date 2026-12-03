@@ -19,6 +19,9 @@ This container image is an init container for Workbench. It stages the Workbench
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-workbench/README.html">Posit Workbench Helm chart</a>, which can configure Workbench to launch sessions with this image.
 
+> [!TIP]
+> Customizing this image? See the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
 ## Quick reference
 
 | | |
@@ -112,8 +115,6 @@ COPY --from=session-init /opt/session-components /opt/session-components
 ```
 
 The resulting image bundles the session components directly, so it can run Workbench sessions without an init container at runtime.
-
-See the [session-init extending example](https://github.com/posit-dev/images-examples/tree/main/extending/workbench/session-init) for a complete example of this pattern.
 
 ## Migrating from legacy image
 

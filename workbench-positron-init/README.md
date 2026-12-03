@@ -19,6 +19,9 @@ This container image is an init container for [Workbench](https://docs.posit.co/
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-workbench/README.html">Posit Workbench Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
 ## Quick reference
 
 | |                                                                                                                                                                                                                                                                                                           |
