@@ -79,7 +79,7 @@ After changing templates, re-render: `bakery update files`
 ```
 workbench/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2404,2604}.jinja2
+│   ├── Containerfile.ubuntu{2204,2404,2604}.jinja2
 │   ├── conf/                          # Config templates
 │   │   ├── jupyter/, launcher/, rstudio/, sssd/, vscode/
 │   ├── deps/                          # OS package lists
@@ -93,7 +93,7 @@ workbench/
 
 workbench-session/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2404,2604}.jinja2
+│   ├── Containerfile.ubuntu{2204,2404,2604}.jinja2
 │   ├── conf/, deps/, test/
 └── matrix/                            # Rendered (do not edit)
 
