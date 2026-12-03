@@ -195,4 +195,4 @@ When bumping image versions, coordinate updates to the helm chart's `appVersion`
 
 ## Release lifecycle and OS policy
 
-Follow the invariants in the bakery skill (https://github.com/posit-dev/images-shared/blob/main/plugins/bakery/skills/bakery/SKILL.md#release-lifecycle-and-os-policy-public-docs); never state an end date for Ubuntu 22.04; do not hand-edit the generated `image-lifecycle` block.
+Follow the invariants in the bakery skill (https://github.com/posit-dev/images-shared/blob/main/plugins/bakery/skills/bakery/SKILL.md#12-release-lifecycle-and-os-policy-public-docs); never state an end date for Ubuntu 22.04; do not hand-edit the generated `image-lifecycle` block.
