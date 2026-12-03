@@ -39,7 +39,7 @@ Posit publishes additional container images to [Docker Hub](https://hub.docker.c
 
 ## Rebuild and OS policy
 
-The rebuild and default OS policy applies to all Posit container images. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+The rebuild and OS policy applies to all Posit container images. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
 
 ## Running the images
 
