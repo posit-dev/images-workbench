@@ -37,6 +37,12 @@ Container images for [Workbench](https://docs.posit.co/ide/server-pro).
 
 Posit publishes additional container images to [Docker Hub](https://hub.docker.com/u/posit) and [GitHub Container Registry](https://github.com/orgs/posit-dev/packages).
 
+## Rebuilds and default OS
+
+Posit rebuilds the three most recent monthly releases, at their latest patch version, every week. This picks up current system security patches. Releases outside that window are not rebuilt weekly.
+
+Ubuntu 24.04 is the default OS. A new Ubuntu LTS becomes the default one year after its release, so Ubuntu 26.04 will become the default in April or May 2027. Posit adds a new OS version as soon as the product supports it.
+
 ## Running the images
 
 The fastest way to get started is to pull and run a pre-built image. See each image's documentation for Quick Start examples, configuration, and environment variables.
