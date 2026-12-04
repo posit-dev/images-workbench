@@ -271,7 +271,8 @@ file:
 
 command:
   # A command Pebble cannot exec must still stop the container (on-failure: shutdown).
-  # Uses a separate pebble with a temp PEBBLE dir so PID 1 pebble is untouched.
+  # Uses a separate pebble with a temp PEBBLE dir so PID 1 pebble is untouched. Match the
+  # log line, not just a nonzero exit, so a rejected layer or a timeout cannot pass.
   "Verify Pebble shuts down when a wrapped service command cannot start":
     exec: |
       d=$(mktemp -d) && mkdir "$d/layers" && cat > "$d/layers/001-wrapper.yaml" <<'EOF'
@@ -282,7 +283,7 @@ command:
           startup: enabled
           on-failure: shutdown
       EOF
-      PEBBLE="$d" timeout 30 pebble run; rc=$?; rm -rf "$d"; [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ]
+      PEBBLE="$d" timeout 30 pebble run 2>&1 | grep -q "triggering failure shutdown"; rc=$?; rm -rf "$d"; exit "$rc"
     timeout: 45000
     exit-status: 0
   "Ensure rstudio-server has permissions to log directory":
