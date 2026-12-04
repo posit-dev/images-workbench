@@ -26,6 +26,7 @@ unixodbc-dev
 libgit2-dev
 openssh-client
 wget
+libgdal-dev
 libgeos-dev
 libproj-dev
 libudunits2-dev
