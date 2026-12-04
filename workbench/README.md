@@ -309,17 +309,12 @@ To disable the built-in health check, run the container with `--no-healthcheck` 
 
 ## Process management
 
-Workbench runs several services inside the container under [`supervisord`](http://supervisord.org/). `supervisord` exits the container if any required service exits, so the container fails fast on startup errors.
-
 > [!NOTE]
-> Running multiple services in a single container is generally an anti-pattern. The image uses this approach as a workaround until Workbench can handle users and supporting processes in a more container-friendly way.
+> Pebble replaces supervisord in releases **after** 2026.11. Currently published images (including 2026.11.x) still use supervisord, `/startup/*` `.conf` files, and `/etc/supervisor/supervisord.conf`; the Pebble behavior below applies only to later releases.
 
-The image manages these services:
+Workbench runs its services under [Pebble](https://github.com/canonical/pebble) as PID 1. Pebble forwards `SIGTERM`, reaps orphaned processes, and shuts the container down when any service exits. It waits up to 110 seconds for Workbench to stop and deactivate its license. The services are `rstudio-workbench`, `rstudio-launcher` (disable with `PWB_LAUNCHER=false` plus a layer override) and, on Standard as root, `sssd` (disable with `PWB_SSSD=false`). Arguments after the image name go to `pebble run`; use `--entrypoint` (or Kubernetes `command`) to run something else.
 
-- **Workbench**: the main server process. The startup configuration mounts at `/startup/base`.
-- **Job Launcher**: enables Positron, RStudio, JupyterLab, and VS Code sessions, as well as integration with job schedulers like Slurm and Kubernetes. Enabled by default. The startup configuration mounts at `/startup/launcher`. To disable, mount an empty volume over `/startup/launcher`.
-- **sssd**: provides user provisioning when connected to an LDAP directory or other user store. Enabled by default with a placeholder domain that does nothing. To use your own directory, mount required `.conf` files into `/etc/sssd/conf.d/` (see [User provisioning](#user-provisioning)). To disable entirely, set `PWB_SSSD=false` or mount an empty volume over `/startup/user-provisioning/`.
-- **custom**: to run additional services inside the container, mount supervisord configuration files into `/startup/custom/`. `supervisord` starts and manages them alongside the built-in services. In Kubernetes, `initContainers` or sidecar containers are often a better fit.
+Custom services, command overrides, and examples for migrating from supervisord `.conf` files are in the [Pebble process management and migration guide](https://github.com/posit-dev/images-workbench/blob/main/docs/pebble-migration.md).
 
 ## User
 
@@ -386,7 +381,6 @@ The legacy image documented `docker run --privileged` for some examples. This im
 - Configuration directory (`/etc/rstudio`)
 - License file default path (`/etc/rstudio-server/license.lic`)
 - Service user (`rstudio-server`, UID/GID `999`)
-- Process management with `supervisord` and the `/startup/{base,launcher,user-provisioning,custom}` mount points
 
 ## Caveats
 
@@ -406,6 +400,8 @@ To ensure proper license deactivation, use a sufficient stop timeout for both `d
 docker run -d --stop-timeout 120 -e PWB_LICENSE="your-license-key" ...
 docker stop --time 120 <container>
 ```
+
+Pebble gives Workbench up to 110 seconds after `SIGTERM` to stop and deactivate the license before sending `SIGKILL`, so the 120 second stop timeout leaves headroom. The container runtime's stop timeout (Docker `--stop-timeout`, Kubernetes `terminationGracePeriodSeconds`) still applies on top of that; if it is shorter, the runtime kills the container first. Earlier images used supervisord, which stopped waiting after 10 seconds and could kill license deactivation partway through.
 
 For production deployments, use license files rather than license keys.
 

@@ -1,0 +1,8 @@
+services:
+  sssd:
+    override: replace
+    # Wrapped so an unstartable command exits 127 and triggers on-failure; exec keeps signals.
+    command: /bin/sh -c 'exec /usr/sbin/sssd -i -c /etc/sssd/sssd.conf --logger=stderr'
+    startup: enabled
+    on-success: shutdown
+    on-failure: shutdown
