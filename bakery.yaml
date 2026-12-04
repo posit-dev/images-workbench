@@ -43,7 +43,8 @@ images:
           latest: true
       - dependency: python
         constraint:
-          latest: true
+          max: oldstable
+          count: 1
     variants:
       - name: Standard
         extension: std
