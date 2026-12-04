@@ -338,10 +338,10 @@ To run additional services inside the container, or to change a built-in service
 services:
   my-exporter:
     override: replace
-    command: /usr/local/bin/my-exporter --port 9100
+    # `sh -c 'exec ...'` makes an unstartable command exit and trigger `on-failure`
+    command: /bin/sh -c 'exec /usr/local/bin/my-exporter --port 9100'
     startup: enabled
-    # Pebble restarts services on success and failure by default; ignore exits instead,
-    # or use `shutdown` to stop the container when this service exits
+    # Pebble restarts on exit by default; use `ignore`, or `shutdown` to stop the container
     on-success: ignore
     on-failure: ignore
 ```
@@ -386,13 +386,13 @@ becomes
 services:
   my-exporter:
     override: replace
-    command: /usr/local/bin/my-exporter --port 9100
+    command: /bin/sh -c 'exec /usr/local/bin/my-exporter --port 9100'
     startup: enabled
     on-success: shutdown
     on-failure: shutdown
 ```
 
-Pebble sends service output to the container's stdout and stderr, so no log settings are needed. `autorestart=false` corresponds to Pebble's `on-success: ignore` and `on-failure: ignore`; Pebble's default is to restart on both success and failure. The example above keeps `shutdown` for both actions, which reproduces the old eventlistener that stopped the container whenever any program exited. Use `ignore` if the service may exit without restarting or stopping the container. To disable the Job Launcher, which was done by mounting an empty volume over `/startup/launcher`, set `PWB_LAUNCHER=false` and disable the service with a layer such as:
+Pebble sends service output to stdout and stderr, so no log settings are needed. The `sh -c 'exec ...'` wrapper is needed because Pebble does not run `on-failure` when it cannot start a command (such as a missing binary). `autorestart=false` corresponds to Pebble's `on-success: ignore` and `on-failure: ignore`; Pebble's default is to restart on both success and failure. The example above keeps `shutdown` for both actions, which reproduces the old eventlistener that stopped the container whenever any program exited. Use `ignore` if the service may exit without restarting or stopping the container. To disable the Job Launcher, which was done by mounting an empty volume over `/startup/launcher`, set `PWB_LAUNCHER=false` and disable the service with a layer such as:
 
 ```yaml
 # 110-no-launcher.yaml

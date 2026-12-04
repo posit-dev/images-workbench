@@ -145,8 +145,8 @@ file:
     exists: true
     filetype: file
     contains:
-      - "/usr/local/bin/startup.sh"
-      - "/usr/lib/rstudio-server/bin/rstudio-launcher"
+      - "/bin/sh -c 'exec /usr/local/bin/startup.sh'"
+      - "/bin/sh -c 'exec /usr/lib/rstudio-server/bin/rstudio-launcher'"
       - "kill-delay: 110s"
   # Check for code-server executable (path varies based on RStudio Workbench version)
   {{ '{{ $version_split := split "." "' | safe }}{{ Image.Version }}{{ '" }}' | safe }}
@@ -179,7 +179,7 @@ file:
   /opt/startup-templates/002-sssd.yaml:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
     contains:
-      - "/usr/sbin/sssd"
+      - "/bin/sh -c 'exec /usr/sbin/sssd "
   /usr/local/bin/entrypoint.sh:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
     mode: "0755"
@@ -270,6 +270,21 @@ file:
 {% endraw %}
 
 command:
+  # A command Pebble cannot exec must still stop the container (on-failure: shutdown).
+  # Uses a separate pebble with a temp PEBBLE dir so PID 1 pebble is untouched.
+  "Verify Pebble shuts down when a wrapped service command cannot start":
+    exec: |
+      d=$(mktemp -d) && mkdir "$d/layers" && cat > "$d/layers/001-wrapper.yaml" <<'EOF'
+      services:
+        t:
+          override: replace
+          command: /bin/sh -c 'exec /nonexistent/cmd'
+          startup: enabled
+          on-failure: shutdown
+      EOF
+      PEBBLE="$d" timeout 30 pebble run; rc=$?; rm -rf "$d"; [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ]
+    timeout: 45000
+    exit-status: 0
   "Ensure rstudio-server has permissions to log directory":
     exec: sudo -u rstudio-server touch /var/lib/rstudio-server/monitor/log/rstudio-server.log
     exit-status: 0

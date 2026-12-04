@@ -1,7 +1,8 @@
 services:
   rstudio-workbench:
     override: replace
-    command: /usr/local/bin/startup.sh
+    # Wrapped so an unstartable command exits 127 and triggers on-failure; exec keeps signals.
+    command: /bin/sh -c 'exec /usr/local/bin/startup.sh'
     startup: enabled
     # Stop the container when any service exits, whether cleanly or not.
     on-success: shutdown
@@ -12,7 +13,8 @@ services:
     kill-delay: 110s
   rstudio-launcher:
     override: replace
-    command: /usr/lib/rstudio-server/bin/rstudio-launcher
+    # Wrapped so an unstartable command exits 127 and triggers on-failure; exec keeps signals.
+    command: /bin/sh -c 'exec /usr/lib/rstudio-server/bin/rstudio-launcher'
     startup: enabled
     on-success: shutdown
     on-failure: shutdown
