@@ -1,15 +1,3 @@
-# Build Python using uv in a separate stage
-FROM ghcr.io/astral-sh/uv:debian-slim AS python-builder
-
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-ENV UV_PYTHON_INSTALL_DIR=/opt/python
-ENV UV_PYTHON_PREFERENCE=only-managed
-
-ARG PYTHON_VERSION
-RUN uv python install $PYTHON_VERSION
-RUN mv /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION
-
-
 FROM docker.io/library/ubuntu:26.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:26.04"
 
@@ -81,9 +69,14 @@ RUN case "${TARGETARCH}" in \
       fi; \
     done
 
-# Install Python from previous stage
+### Install uv and Python ###
+ADD https://astral.sh/uv/install.sh /tmp/uv-install.sh
+RUN UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-install.sh && \
+    rm -f /tmp/uv-install.sh
 ARG PYTHON_VERSION
-COPY --from=python-builder /opt/python /opt/python
+RUN uv python install --no-bin --no-cache --install-dir /opt/python --python-downloads-json-url https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python-managed/download-metadata.json $PYTHON_VERSION && \
+    mv -T /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION && \
+    find /opt/python -maxdepth 1 -name 'cpython-*' -xtype l -delete
 
 RUN ln -sfn /opt/python/$PYTHON_VERSION /opt/python/default && \
     for bin in python python3 pip pip3; do \
@@ -95,9 +88,11 @@ RUN ln -sfn /opt/python/$PYTHON_VERSION /opt/python/default && \
     done
 
 ### Install Jupyter ###
-RUN /opt/python/$PYTHON_VERSION/bin/python -m venv /opt/python/jupyter && \
-    /opt/python/jupyter/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    /opt/python/jupyter/bin/pip install --no-cache-dir --upgrade \
+RUN uv venv --no-cache --python /opt/python/$PYTHON_VERSION/bin/python /opt/python/jupyter && \
+    uv pip install --no-cache --compile-bytecode --upgrade --python /opt/python/jupyter/bin/python \
+        pip \
+        setuptools \
+        wheel \
         "jupyterlab<5" \
         notebook \
         "pwb_jupyterlab<2" && \
@@ -108,7 +103,7 @@ RUN /opt/python/$PYTHON_VERSION/bin/python -m venv /opt/python/jupyter && \
     ln -s /opt/python/jupyter/bin/jupyter /usr/local/bin/jupyter
 
 ### Install Jupyter kernel ###
-RUN /opt/python/$PYTHON_VERSION/bin/pip install --no-cache-dir --upgrade --break-system-packages \
+RUN uv pip install --no-cache --compile-bytecode --upgrade --python /opt/python/$PYTHON_VERSION/bin/python --break-system-packages \
     ipykernel \
     pyyaml \
     nbclient && \

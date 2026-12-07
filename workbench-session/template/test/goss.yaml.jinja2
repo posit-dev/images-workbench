@@ -84,6 +84,14 @@ command:
 {{- goss.path_link_targets(r_bins, "/opt/R/default") }}
 {{- goss.path_link_checks(python_bins, python.get_version_directory(goss.build_arg_env_var("PYTHON_VERSION"))) }}
 {{- goss.path_link_targets(python_bins, "/opt/python/default") }}
+  "Verify uv is installed":
+    exec: /usr/local/bin/uv --version
+    exit-status: 0
+    stdout:
+      - "/^uv /"
+  "Verify uvx is installed":
+    exec: /usr/local/bin/uvx --version
+    exit-status: 0
   "Verify Jupyter installation Python version":
     exec: /opt/python/jupyter/bin/python --version
     exit-status: 0

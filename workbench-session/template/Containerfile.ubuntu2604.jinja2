@@ -7,9 +7,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage
-{{ python.build_stage(python.build_arg(), prerun=python.declare_build_arg()) }}
-
 FROM docker.io/library/ubuntu:26.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:26.04"
 
@@ -59,15 +56,16 @@ RUN case "${TARGETARCH}" in \
       fi; \
     done
 
-# Install Python from previous stage
+### Install uv and Python ###
+{{ python.run_install_uv() }}
 {{ python.declare_build_arg() }}
-{{ python.copy_from_build_stage(python.build_arg(), link_to_path=True) }}
+{{ python.run_install_python(python.build_arg(), link_to_path=True) }}
 
 ### Install Jupyter ###
-{{ python.run_install_jupyterlab_workbench(python.build_arg(), jupyterlab_version_pin = "<5", pwb_jupyterlab_version_pin = "<2") }}
+{{ python.run_uv_install_jupyterlab_workbench(python.build_arg(), jupyterlab_version_pin = "<5", pwb_jupyterlab_version_pin = "<2") }}
 
 ### Install Jupyter kernel ###
-RUN {{ python.install_packages(python.build_arg(), ["ipykernel", "pyyaml", "nbclient"]) }} && \
+RUN {{ python.uv_install_packages(python.build_arg(), ["ipykernel", "pyyaml", "nbclient"]) }} && \
     {{ python.get_version_directory(python.build_arg()) }}/bin/python -m ipykernel install --user --name python{{ python.build_arg() }} --display-name "Python {{ python.build_arg() }}"
 
 # Install R
