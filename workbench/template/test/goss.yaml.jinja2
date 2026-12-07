@@ -228,6 +228,11 @@ file:
   {{ python.get_version_directory(python_version) }}/bin/python:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
 {% endfor %}
+  # Check for uv, used to install Python and packages
+  /usr/local/bin/uv:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
+  /usr/local/bin/uvx:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
   /opt/python/jupyter/bin/python:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
   /opt/python/jupyter/bin/jupyter:
@@ -306,6 +311,10 @@ command:
   {%- raw %}
   {{ end }}
   {%- endraw %}
+  "Ensure uv is on PATH":
+    exec: uv --version
+    exit-status: 0
+    skip: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Minimal" }}true{{ else }}false{{ end }}{% endraw %}
   "Verify Jupyter installation Python version":
     exec: /opt/python/jupyter/bin/python --version
     exit-status: 0

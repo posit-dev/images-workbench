@@ -6,11 +6,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "python.j2" as python -%}
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
-{%- if Image.Variant != "Minimal" -%}
-# Build Python using uv in a separate stage
-{{ python.build_stage(Dependencies.python) }}
-
-{% endif -%}
 
 FROM docker.io/library/ubuntu:22.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:22.04"
@@ -63,15 +58,21 @@ COPY --chmod=0755 {{ Path.Image }}/scripts/wait-for-it.sh /usr/local/bin/wait-fo
 ### Install R ###
 {{ r.run_install(Dependencies.R, link_to_path=True) }}
 
-### Install Python from previous stage ###
-{{ python.copy_from_build_stage(Dependencies.python, link_to_path=True) }}
+### Install uv ###
+# Installs uv and uvx into /usr/local/bin; the Python installs below use it.
+# Unpinned on purpose: a new uv release changes the installer that ADD
+# fetches, which busts the cache for this layer and everything after it.
+{{ python.run_install_uv() }}
+
+### Install Python ###
+{{ python.run_install_python(Dependencies.python, link_to_path=True) }}
 
 ### Install Jupyter ###
-{{ python.run_install_jupyterlab_workbench(Dependencies.python.0, jupyterlab_version_pin = "<5", pwb_jupyterlab_version_pin = "<2") }}
+{{ python.run_uv_install_jupyterlab_workbench(Dependencies.python.0, jupyterlab_version_pin = "<5", pwb_jupyterlab_version_pin = "<2") }}
 
 ### Install Jupyter kernels ###
 {% for python_version in Dependencies.python -%}
-RUN {{ python.install_packages(python_version, ["ipykernel", "pyyaml", "nbclient"]) }} && \
+RUN {{ python.uv_install_packages(python_version, ["ipykernel", "pyyaml", "nbclient"]) }} && \
     {{ python.get_version_directory(python_version) }}/bin/python -m ipykernel install --user --name python{{ python_version }} --display-name "Python {{ python_version }}"
 
 {% endfor -%}
