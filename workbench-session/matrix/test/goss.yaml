@@ -107,6 +107,14 @@ command:
   pip3-link-targets-newest:
     exec: test "$(readlink /usr/local/bin/pip3)" = "/opt/python/default/bin/pip3"
     exit-status: 0
+  "Verify uv is installed":
+    exec: /usr/local/bin/uv --version
+    exit-status: 0
+    stdout:
+      - "/^uv /"
+  "Verify uvx is installed":
+    exec: /usr/local/bin/uvx --version
+    exit-status: 0
   "Verify Jupyter installation Python version":
     exec: /opt/python/jupyter/bin/python --version
     exit-status: 0
