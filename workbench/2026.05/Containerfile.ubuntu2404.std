@@ -1,5 +1,5 @@
 # Build Python using uv in a separate stage
-FROM ghcr.io/astral-sh/uv:debian-slim AS python-builder
+FROM ghcr.io/astral-sh/uv:debian-slim@sha256:30ec12669a921f9bc865bac187cd8fe402d9ef79f88a9d1c2caec8ab41af1705 AS python-builder
 
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 ENV UV_PYTHON_INSTALL_DIR=/opt/python
