@@ -19,6 +19,14 @@ This container image provides [Workbench](https://docs.posit.co/ide/server-pro/)
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-workbench/README.html">Posit Workbench Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
+<!-- BEGIN image-lifecycle: generated from posit-dev/images-shared, do not edit -->
+> [!IMPORTANT]
+> Posit rebuilds the three most recent releases of this image every week with current OS security updates. Older releases get rebuilds only for critical vulnerabilities. Posit stops building a release 18 months after its release month, the same period that Posit supports each product release. To upgrade, change the version in your image tag or `FROM` line. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+<!-- END image-lifecycle -->
+
 ## Related images
 
 For Kubernetes deployments, Workbench uses these images together. See the [repository README](https://github.com/posit-dev/images-workbench#deploying-on-kubernetes) for Helm configuration.
@@ -113,8 +121,6 @@ Two variants are available:
 | Minimal (`min`)  | Small image you can extend with the dependencies you need. Does not include R, Python, or Quarto, and cannot run RStudio, JupyterLab, and other dependent features as-is. Use this variant as a starting point for custom images. |
 
 Each tagged image bundles a fixed set of dependencies. Both variants ship the `YYYY.MM` release of Workbench at the latest patch release available when the image was built. The `std` variant additionally ships the latest available R version and the latest patch of the previous Python minor release, both locked at build time. The Containerfiles in this repository under `workbench/<version>/` document the exact versions in any tag. No arguments are overridden at build time.
-
-See [server extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench/server) for how to build on the Minimal image.
 
 ## Image tags
 
