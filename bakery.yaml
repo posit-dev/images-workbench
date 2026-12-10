@@ -45,6 +45,54 @@ images:
         constraint:
           max: oldstable
           count: 1
+    # Restates default tags (setting tagPatterns replaces them)
+    # and adds a Version tag without the `.proN` suffix.
+    tagPatterns:
+      - patterns:
+          - "{{ Version }}-{{ OS }}-{{ Variant }}"
+          - "{{ Version | stripMetadata }}-{{ OS }}-{{ Variant }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}\
+            -{{ OS }}-{{ Variant }}"
+        only: [all]
+      - patterns:
+          - "{{ Version }}-{{ Variant }}"
+          - "{{ Version | stripMetadata }}-{{ Variant }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}-{{ Variant }}"
+        only: [primaryOS]
+      - patterns:
+          - "{{ Version }}-{{ OS }}"
+          - "{{ Version | stripMetadata }}-{{ OS }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}-{{ OS }}"
+        only: [primaryVariant]
+      - patterns:
+          - "{{ Version }}"
+          - "{{ Version | stripMetadata }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}"
+        only: [primaryOS, primaryVariant]
+      - patterns:
+          - "{{ OS }}-{{ Variant }}"
+        only: [latest]
+      - patterns:
+          - "{{ OS }}"
+        only: [latest, primaryVariant]
+      - patterns:
+          - "{{ Variant }}"
+        only: [latest, primaryOS]
+      - patterns:
+          - "latest"
+        only: [latest, primaryOS, primaryVariant]
+      - patterns:
+          - "{{ Channel }}-{{ OS }}-{{ Variant }}"
+        only: [channelLatest]
+      - patterns:
+          - "{{ Channel }}-{{ Variant }}"
+        only: [channelLatest, primaryOS]
+      - patterns:
+          - "{{ Channel }}-{{ OS }}"
+        only: [channelLatest, primaryVariant]
+      - patterns:
+          - "{{ Channel }}"
+        only: [channelLatest, primaryOS, primaryVariant]
     variants:
       - name: Standard
         extension: std
@@ -247,6 +295,54 @@ images:
     options:
       - tool: soci
         enabled: true
+    # Restates default tags (setting tagPatterns replaces them)
+    # and adds a Version tag without the `.proN` suffix.
+    tagPatterns:
+      - patterns:
+          - "{{ Version }}-{{ OS }}-{{ Variant }}"
+          - "{{ Version | stripMetadata }}-{{ OS }}-{{ Variant }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}\
+            -{{ OS }}-{{ Variant }}"
+        only: [all]
+      - patterns:
+          - "{{ Version }}-{{ Variant }}"
+          - "{{ Version | stripMetadata }}-{{ Variant }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}-{{ Variant }}"
+        only: [primaryOS]
+      - patterns:
+          - "{{ Version }}-{{ OS }}"
+          - "{{ Version | stripMetadata }}-{{ OS }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}-{{ OS }}"
+        only: [primaryVariant]
+      - patterns:
+          - "{{ Version }}"
+          - "{{ Version | stripMetadata }}"
+          - "{{ Version | regexReplace('[.]pro[0-9]+$', '') }}"
+        only: [primaryOS, primaryVariant]
+      - patterns:
+          - "{{ OS }}-{{ Variant }}"
+        only: [latest]
+      - patterns:
+          - "{{ OS }}"
+        only: [latest, primaryVariant]
+      - patterns:
+          - "{{ Variant }}"
+        only: [latest, primaryOS]
+      - patterns:
+          - "latest"
+        only: [latest, primaryOS, primaryVariant]
+      - patterns:
+          - "{{ Channel }}-{{ OS }}-{{ Variant }}"
+        only: [channelLatest]
+      - patterns:
+          - "{{ Channel }}-{{ Variant }}"
+        only: [channelLatest, primaryOS]
+      - patterns:
+          - "{{ Channel }}-{{ OS }}"
+        only: [channelLatest, primaryVariant]
+      - patterns:
+          - "{{ Channel }}"
+        only: [channelLatest, primaryOS, primaryVariant]
     devVersions:
       - sourceType: stream
         product: workbench-session
