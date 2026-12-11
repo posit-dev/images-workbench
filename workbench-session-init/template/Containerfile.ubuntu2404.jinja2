@@ -15,6 +15,18 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 {{ apt.run_setup() }}
 
 # Download the RStudio Workbench session components
+{%- if Image.ArtifactURLsFile is defined %}
+# Bakery planned URLs: TSV rows of "<TARGETARCH><TAB><URL>", read as data (never sourced).
+RUN --mount=type=bind,source={{ Image.ArtifactURLsFile }},target=/tmp/artifact-urls.tsv \
+    DOWNLOAD_URL="$(awk -F'\t' -v arch="${TARGETARCH}" '$1 == arch { print $2; exit }' /tmp/artifact-urls.tsv)" && \
+    [ -n "${DOWNLOAD_URL}" ] || { echo "No planned Session URL for ${TARGETARCH}" >&2; exit 1; } && \
+    mkdir -p /pwb-staging && \
+    curl -fsSL -o /pwb-staging/rsp-session-multi-linux.tar.gz "${DOWNLOAD_URL}" && \
+    mkdir -p /opt/session-components && \
+    tar -C /opt/session-components -xpf /pwb-staging/rsp-session-multi-linux.tar.gz && \
+    chmod -R a+rX /opt/session-components && \
+    rm -rf /pwb-staging
+{%- else %}
 RUN case ${TARGETARCH} in \
       amd64) CDN_ARCH=x86_64 ;; \
       arm64) CDN_ARCH=arm64 ;; \
@@ -26,6 +38,7 @@ RUN case ${TARGETARCH} in \
     tar -C /opt/session-components -xpf /pwb-staging/rsp-session-multi-linux.tar.gz && \
     chmod -R a+rX /opt/session-components && \
     rm -rf /pwb-staging
+{%- endif %}
 
 FROM docker.io/library/ubuntu:24.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:24.04"
