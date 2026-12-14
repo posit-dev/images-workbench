@@ -19,6 +19,14 @@ This container image provides [Workbench](https://docs.posit.co/ide/server-pro/)
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-workbench/README.html">Posit Workbench Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
+<!-- BEGIN image-lifecycle: generated from posit-dev/images-shared, do not edit -->
+> [!IMPORTANT]
+> Posit rebuilds the three most recent releases of this image every week with current OS security updates. Older releases get rebuilds only for critical vulnerabilities. Posit stops building a release 18 months after its release month, the same period that Posit supports each product release. To upgrade, change the version in your image tag or `FROM` line. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+<!-- END image-lifecycle -->
+
 ## Related images
 
 For Kubernetes deployments, Workbench uses these images together. See the [repository README](https://github.com/posit-dev/images-workbench#deploying-on-kubernetes) for Helm configuration.
@@ -67,18 +75,7 @@ Access Workbench at `http://localhost:8787`. Log in with username `posit` and pa
 
 ### With a custom configuration file
 
-```bash
-PWB_VERSION="latest"  # or a specific version like "2026.11.1"
-PWB_IMAGE="ghcr.io/posit-dev/workbench"  # or docker.io/posit/workbench
-PWB_LICENSE_FILE_HOST_PATH="/path/to/license.lic"
-PWB_CONFIG_HOST_PATH="/path/to/rstudio"
-docker run -d \
-  --name workbench \
-  -p 8787:8787 \
-  -v ${PWB_LICENSE_FILE_HOST_PATH}:/etc/rstudio-server/license.lic \
-  -v ${PWB_CONFIG_HOST_PATH}:/etc/rstudio:ro \
-  ${PWB_IMAGE}:${PWB_VERSION}
-```
+See [Custom configuration](#custom-configuration) for examples of mounting a configuration directory or file.
 
 ### With Docker Compose
 
@@ -113,8 +110,6 @@ Two variants are available:
 | Minimal (`min`)  | Small image you can extend with the dependencies you need. Does not include R, Python, or Quarto, and cannot run RStudio, JupyterLab, and other dependent features as-is. Use this variant as a starting point for custom images. |
 
 Each tagged image bundles a fixed set of dependencies. Both variants ship the `YYYY.MM` release of Workbench at the latest patch release available when the image was built. The `std` variant additionally ships the latest available R version and the latest patch of the previous Python minor release, both locked at build time. The Containerfiles in this repository under `workbench/<version>/` document the exact versions in any tag. No arguments are overridden at build time.
-
-See [server extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench/server) for how to build on the Minimal image.
 
 ## Image tags
 
@@ -324,24 +319,6 @@ The image manages these services:
 ## User
 
 The container starts as `root` and Workbench drops privileges to the `rstudio-server` user (UID and GID `999`) for the server process.
-
-## Examples
-
-### Running with persistent home directories and configuration
-
-```bash
-docker run -d \
-  --name workbench \
-  -p 8787:8787 -p 5559:5559 \
-  -v /data/workbench-home:/home \
-  -v /path/to/rstudio:/etc/rstudio \
-  -v /path/to/license.lic:/etc/rstudio-server/license.lic \
-  -e PWB_TESTUSER=posit \
-  -e PWB_TESTUSER_PASSWD=posit \
-  ghcr.io/posit-dev/workbench:latest
-```
-
-Open `http://localhost:8787` and log in as `posit`.
 
 ## Migrating from legacy image
 
