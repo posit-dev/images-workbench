@@ -54,7 +54,7 @@ session:
 
 components:
   positron:
-    version: "2026.11.1-4"
+    version: "2026.12.0-4"
     image:
       repository: "ghcr.io/posit-dev/workbench-positron-init"
 ```
