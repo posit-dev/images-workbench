@@ -92,9 +92,27 @@ images:
             namespace: "posit-dev"
             repository: "workbench-preview"
     versions:
+      - name: 2026.12.0+298.pro14
+        subpath: '2026.12'
+        latest: true
+        os:
+          - name: Ubuntu 22.04
+          - name: Ubuntu 24.04
+            primary: true
+            platforms:
+              - linux/amd64
+              - linux/arm64
+          - name: Ubuntu 26.04
+            platforms:
+              - linux/amd64
+              - linux/arm64
+        dependencies:
+          - dependency: R
+            version: 4.6.2
+          - dependency: python
+            version: 3.14.11
       - name: 2026.11.1+204.pro2
         subpath: '2026.11'
-        latest: true
         os:
           - name: Ubuntu 22.04
           - name: Ubuntu 24.04
@@ -276,9 +294,21 @@ images:
             namespace: "posit-dev"
             repository: "workbench-session-init-preview"
     versions:
+      - name: 2026.12.0+298.pro14
+        subpath: '2026.12'
+        latest: true
+        os:
+          - name: Ubuntu 24.04
+            primary: true
+            platforms:
+              - linux/amd64
+              - linux/arm64
+          - name: Ubuntu 26.04
+            platforms:
+              - linux/amd64
+              - linux/arm64
       - name: 2026.11.1+204.pro2
         subpath: '2026.11'
-        latest: true
         os:
           - name: Ubuntu 24.04
             primary: true
