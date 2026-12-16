@@ -37,6 +37,10 @@ Container images for [Workbench](https://docs.posit.co/ide/server-pro).
 
 Posit publishes additional container images to [Docker Hub](https://hub.docker.com/u/posit) and [GitHub Container Registry](https://github.com/orgs/posit-dev/packages).
 
+## Rebuild and OS policy
+
+The rebuild and OS policy applies to all Posit container images. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 ## Running the images
 
 The fastest way to get started is to pull and run a pre-built image. See each image's documentation for Quick Start examples, configuration, and environment variables.
@@ -87,6 +91,8 @@ dependencies, backporting to older versions, known footguns, and CI failure diag
 
 ## Customizing images
 
+All extending examples live in [images-examples](https://github.com/posit-dev/images-examples/tree/main/extending). Workbench-specific examples are in [extending/workbench](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
+
 Each image serves a different role. The right image to customize depends on what you want to change.
 
 | I want to… | Customize | Example |
@@ -101,8 +107,6 @@ Each image serves a different role. The right image to customize depends on what
 | Bundle session components into a self-contained session image | `workbench-session-init` + `workbench-session` | [session-init](https://github.com/posit-dev/images-examples/tree/main/extending/workbench/session-init) |
 | Run a newer Positron version than the Workbench server ships | `workbench-positron-init` | Helm `components.positron.version` |
 | Upgrade the Workbench server version | `workbench` + `workbench-session-init` (keep in sync) | — |
-
-For detailed guidance and full example code, see the [Workbench extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/workbench).
 
 ## Related repositories
 
