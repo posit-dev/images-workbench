@@ -86,9 +86,18 @@ RUN cp /opt/rstudio-drivers/odbcinst.ini.sample /etc/odbcinst.ini
 ### Install Workbench {{ Image.Version }} ###
 ARG WORKBENCH_VERSION="{{ Image.Version }}"
 COPY --chmod=0755 {{ Path.Version }}/scripts/install_workbench.sh /tmp/install_workbench.sh
+{%- if Image.ArtifactURLsFile is defined %}
+# Bakery planned URLs: TSV rows of "<TARGETARCH><TAB><URL>", read as data (never sourced).
+RUN --mount=type=bind,source={{ Image.ArtifactURLsFile }},target=/tmp/artifact-urls.tsv \
+    DOWNLOAD_URL="$(awk -F'\t' -v arch="${TARGETARCH}" '$1 == arch { print $2; exit }' /tmp/artifact-urls.tsv)" && \
+    [ -n "${DOWNLOAD_URL}" ] || { echo "No planned Workbench URL for ${TARGETARCH}" >&2; exit 1; } && \
+    DOWNLOAD_URL="${DOWNLOAD_URL}" /tmp/install_workbench.sh && \
+    rm -f /tmp/install_workbench.sh
+{%- else %}
 RUN {% if Image.DownloadURL is defined %}DOWNLOAD_URL="{{ Image.DownloadURL }}" {% endif %}\
     /tmp/install_workbench.sh && \
     rm -f /tmp/install_workbench.sh
+{%- endif %}
 
 ### Install Quarto to PATH ###
 RUN ln -s /lib/rstudio-server/bin/quarto/bin/quarto /usr/local/bin/quarto
