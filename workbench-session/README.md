@@ -66,6 +66,17 @@ Examples:
 - `R4.6.2-python3.15.2-ubuntu-26.04` — R 4.6.2, Python 3.15.2, Ubuntu 26.04, standard variant
 - `R4.3.3-python3.11.15-ubuntu-24.04` — R 4.3.3, Python 3.11.15, Ubuntu 24.04, standard variant
 
+## Supported versions
+
+Posit builds `workbench-session` as a matrix. Each tag is one combination of:
+
+- **R and Python:** the two newest minor versions of each, with the newest patch release of each minor. R and Python are crossed, so there are up to four R and Python combinations per variant and OS.
+- **Quarto:** the latest version, included in every image.
+- **Variants:** Standard (`std`) and Minimal (`min`).
+- **Operating systems:** Ubuntu 26.04 and Ubuntu 24.04 (the default), each for `linux/amd64` and `linux/arm64`.
+
+The [`session.yml`](https://github.com/posit-dev/images-workbench/blob/main/.github/workflows/session.yml) workflow rebuilds the matrix weekly and on merges to `main`. Versions are resolved at build time, so older R and Python minors age out of the matrix as new ones are released. Existing tags stay available, but receive no further rebuilds. If you need a version for longer, pin a tag you control, or extend or mirror an image into your own registry.
+
 ## Architectures
 
 Posit publishes Ubuntu 24.04 and Ubuntu 26.04 session images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically. Posit no longer publishes new Ubuntu 22.04 session images; existing Ubuntu 22.04 tags remain available.
