@@ -496,7 +496,7 @@ images:
       # pin for the rstudio-server package in scripts/install_workbench.sh. It is
       # not an R/Python matrix coordinate -- those come from whichever
       # workbench-session base build the OS-qualified tag resolves to.
-      - name: 2026.12.0+298.pro14
+      - name: 2026.12.1+304.pro1
         subpath: '2026.12'
         latest: true
         os:
