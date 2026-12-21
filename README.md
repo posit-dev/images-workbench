@@ -37,6 +37,21 @@ Container images for [Workbench](https://docs.posit.co/ide/server-pro).
 
 Posit publishes additional container images to [Docker Hub](https://hub.docker.com/u/posit) and [GitHub Container Registry](https://github.com/orgs/posit-dev/packages).
 
+### Session image matrix
+
+`workbench-session` is built as an R × Python matrix, defined under `matrix` in [`bakery.yaml`](./bakery.yaml):
+
+- **R and Python:** each uses `latest: true` with `count: 2`. Bakery resolves the available versions, keeps only the newest patch release of each minor version, and takes the two newest minors. R and Python are crossed, so each image has one R minor and one Python minor.
+- **Quarto:** the latest version, included in every image.
+- **Variants:** Standard (`std`) and Minimal (`min`).
+- **Operating systems:** Ubuntu 26.04 and Ubuntu 24.04 (primary), each for `linux/amd64` and `linux/arm64`.
+
+Images are tagged `R{r_version}-python{python_version}-{os}[-{variant}]`. See the [`workbench-session` README](./workbench-session/README.md#image-tags) for examples.
+
+The [`session.yml`](./.github/workflows/session.yml) workflow builds the matrix (`matrix-versions: only`) on merges to `main`, on a weekly schedule, and on manual dispatch. Because versions are resolved at build time, the R and Python versions move forward as new releases appear.
+
+`workbench-positron-init` uses a similar matrix over Positron (`latest: true`, `count: 2`) on Ubuntu 24.04 only.
+
 ## Running the images
 
 The fastest way to get started is to pull and run a pre-built image. See each image's documentation for Quick Start examples, configuration, and environment variables.
